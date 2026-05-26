@@ -1,0 +1,16 @@
+FROM node:24.0.2-alpine3.20
+
+WORKDIR /app
+
+COPY package*.json pnpm-lock.yaml ./
+
+RUN corepack enable
+
+RUN apk add --no-cache git && \
+    npm install -g @nestjs/cli
+
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+EXPOSE 3000
