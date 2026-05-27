@@ -2,12 +2,15 @@ FROM node:24.0.2-alpine3.20
 
 WORKDIR /app
 
+ENV PNPM_HOME="/root/.local/share/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+
 COPY package*.json pnpm-lock.yaml ./
 
 RUN corepack enable
 
 RUN apk add --no-cache git && \
-    npm install -g @nestjs/cli
+    pnpm add -g @nestjs/cli
 
 RUN pnpm install --frozen-lockfile
 

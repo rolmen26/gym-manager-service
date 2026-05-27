@@ -6,6 +6,7 @@ services:
     container_name: gym-manager-app
     ports:
       - "${APP_PORT}:${APP_PORT}"
+      - "9229:9229"
     volumes:
       - .:/app
     command: 
@@ -13,7 +14,7 @@ services:
       - -c
       - |
         pnpm install --frozen-lockfile
-        pnpm run start:dev
+        pnpm run start:debug
     env_file:
       - .env
     depends_on:
