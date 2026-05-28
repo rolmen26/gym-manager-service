@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { buildDataSourceOptions } from './config/typeorm.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { MemberModule } from './modules/member/member.module';
 import { RolesGuard } from './shared/guards/roles.guard';
 
@@ -16,6 +17,7 @@ import { RolesGuard } from './shared/guards/roles.guard';
     EventEmitterModule.forRoot(),
     AuthModule,
     MemberModule,
+    DashboardModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
