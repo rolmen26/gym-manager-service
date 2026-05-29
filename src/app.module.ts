@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { MemberModule } from './modules/member/member.module';
+import { MembershipModule } from './modules/membership/membership.module';
 import { RolesGuard } from './shared/guards/roles.guard';
 
 @Module({
@@ -17,6 +18,7 @@ import { RolesGuard } from './shared/guards/roles.guard';
     EventEmitterModule.forRoot(),
     AuthModule,
     MemberModule,
+    MembershipModule,
     DashboardModule,
   ],
   providers: [
