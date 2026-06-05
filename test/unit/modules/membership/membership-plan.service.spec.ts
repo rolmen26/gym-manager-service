@@ -8,7 +8,9 @@ describe('MembershipPlanService', () => {
   let service: MembershipPlanService;
   let planRepository: jest.Mocked<MembershipPlanRepositoryInterface>;
 
-  const buildPlan = (overrides: Partial<MembershipPlan> = {}): MembershipPlan => {
+  const buildPlan = (
+    overrides: Partial<MembershipPlan> = {},
+  ): MembershipPlan => {
     const plan = new MembershipPlan();
     plan.id = '1';
     plan.uuid = '11111111-1111-1111-1111-111111111111';
@@ -79,7 +81,9 @@ describe('MembershipPlanService', () => {
   describe('findByUuid', () => {
     it('returns the DTO when found', async () => {
       planRepository.findByUuid.mockResolvedValue(buildPlan());
-      const dto = await service.findByUuid('11111111-1111-1111-1111-111111111111');
+      const dto = await service.findByUuid(
+        '11111111-1111-1111-1111-111111111111',
+      );
       expect(dto.id).toBe('11111111-1111-1111-1111-111111111111');
     });
 

@@ -15,9 +15,7 @@ describe('AttendanceService', () => {
   const MEMBER_UUID = '22222222-2222-2222-2222-222222222222';
   const ATTENDANCE_UUID = '44444444-4444-4444-4444-444444444444';
 
-  const buildAttendance = (
-    overrides: Partial<Attendance> = {},
-  ): Attendance => {
+  const buildAttendance = (overrides: Partial<Attendance> = {}): Attendance => {
     const a = new Attendance();
     a.id = '1';
     a.uuid = ATTENDANCE_UUID;

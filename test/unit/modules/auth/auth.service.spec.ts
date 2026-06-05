@@ -79,7 +79,10 @@ describe('AuthService', () => {
       expect(userRepository.findByEmailWithPassword).toHaveBeenCalledWith(
         'admin@gymapp.com',
       );
-      expect(bcrypt.compare).toHaveBeenCalledWith('secret123', 'hashed-password');
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'secret123',
+        'hashed-password',
+      );
       expect(jwtService.signAsync).toHaveBeenCalledTimes(2);
       expect(jwtService.signAsync).toHaveBeenNthCalledWith(
         1,
@@ -127,9 +130,12 @@ describe('AuthService', () => {
       const result = await service.refresh('refresh.token.value');
 
       expect(result).toEqual({ accessToken: 'new-access-token' });
-      expect(jwtService.verifyAsync).toHaveBeenCalledWith('refresh.token.value', {
-        secret: 'refresh-secret',
-      });
+      expect(jwtService.verifyAsync).toHaveBeenCalledWith(
+        'refresh.token.value',
+        {
+          secret: 'refresh-secret',
+        },
+      );
       expect(userRepository.findByUuid).toHaveBeenCalledWith(user.uuid);
     });
 

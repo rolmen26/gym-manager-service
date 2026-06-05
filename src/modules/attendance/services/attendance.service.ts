@@ -77,9 +77,7 @@ export class AttendanceService implements AttendanceServiceInterface {
   async checkOut(uuid: string): Promise<AttendanceResponseDto> {
     const attendance = await this.getOrFail(uuid);
     if (attendance.status !== AttendanceStatus.CheckedIn) {
-      throw new BadRequestException(
-        'Only open check-ins can be checked out',
-      );
+      throw new BadRequestException('Only open check-ins can be checked out');
     }
 
     const checkOutAt = new Date();
@@ -115,12 +113,11 @@ export class AttendanceService implements AttendanceServiceInterface {
   async findAll(
     query: AttendanceQueryDto,
   ): Promise<PaginatedResponseDto<AttendanceResponseDto>> {
-    const [attendances, total] =
-      await this.attendanceRepository.findPaginated(
-        query.page,
-        query.limit,
-        query.memberUuid,
-      );
+    const [attendances, total] = await this.attendanceRepository.findPaginated(
+      query.page,
+      query.limit,
+      query.memberUuid,
+    );
     const data = attendances.map((a) => AttendanceResponseDto.fromEntity(a));
     return PaginatedResponseDto.from(data, total, query.page, query.limit);
   }

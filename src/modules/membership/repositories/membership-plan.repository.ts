@@ -5,9 +5,7 @@ import { MembershipPlan } from '../entities/membership-plan.entity';
 import { MembershipPlanRepositoryInterface } from './membership-plan-repository.interface';
 
 @Injectable()
-export class MembershipPlanRepository
-  implements MembershipPlanRepositoryInterface
-{
+export class MembershipPlanRepository implements MembershipPlanRepositoryInterface {
   constructor(
     @InjectRepository(MembershipPlan)
     private readonly repo: Repository<MembershipPlan>,

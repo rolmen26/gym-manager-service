@@ -22,7 +22,9 @@ describe('MembershipService', () => {
   const PLAN_UUID = '11111111-1111-1111-1111-111111111111';
   const MEMBERSHIP_UUID = '33333333-3333-3333-3333-333333333333';
 
-  const buildPlan = (overrides: Partial<MembershipPlan> = {}): MembershipPlan => {
+  const buildPlan = (
+    overrides: Partial<MembershipPlan> = {},
+  ): MembershipPlan => {
     const plan = new MembershipPlan();
     plan.id = '1';
     plan.uuid = PLAN_UUID;
@@ -37,9 +39,7 @@ describe('MembershipService', () => {
     return plan;
   };
 
-  const buildMembership = (
-    overrides: Partial<Membership> = {},
-  ): Membership => {
+  const buildMembership = (overrides: Partial<Membership> = {}): Membership => {
     const m = new Membership();
     m.id = '1';
     m.uuid = MEMBERSHIP_UUID;
@@ -174,7 +174,7 @@ describe('MembershipService', () => {
     it('defaults startDate to today when not provided', async () => {
       membershipRepository.memberExists.mockResolvedValue(true);
       planRepository.findByUuid.mockResolvedValue(buildPlan());
-      membershipRepository.save.mockImplementation(async (m) => m as Membership);
+      membershipRepository.save.mockImplementation(async (m) => m);
 
       await service.create({ memberUuid: MEMBER_UUID, planUuid: PLAN_UUID });
 
