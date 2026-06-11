@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DataSource, EntityManager } from 'typeorm';
 import { ClassSession } from '../../../../src/modules/schedule/entities/class-session.entity';
 import { GymClass } from '../../../../src/modules/schedule/entities/gym-class.entity';
 import { ClassSessionStatus } from '../../../../src/modules/schedule/enums/class-session-status.enum';
@@ -15,6 +16,8 @@ describe('ClassSessionService', () => {
   let sessionRepository: jest.Mocked<ClassSessionRepositoryInterface>;
   let gymClassRepository: jest.Mocked<GymClassRepositoryInterface>;
   let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emit'>>;
+  let manager: jest.Mocked<Pick<EntityManager, 'save'>>;
+  let dataSource: jest.Mocked<Pick<DataSource, 'transaction'>>;
 
   const CLASS_UUID = '55555555-5555-5555-5555-555555555555';
   const SESSION_UUID = '66666666-6666-6666-6666-666666666666';
@@ -58,11 +61,20 @@ describe('ClassSessionService', () => {
       findDiscipline: jest.fn(),
     };
     eventEmitter = { emit: jest.fn() };
+    manager = { save: jest.fn() };
+    dataSource = {
+      transaction: jest
+        .fn()
+        .mockImplementation(<T>(cb: (em: EntityManager) => Promise<T>) =>
+          cb(manager as unknown as EntityManager),
+        ),
+    } as jest.Mocked<Pick<DataSource, 'transaction'>>;
 
     service = new ClassSessionService(
       sessionRepository,
       gymClassRepository,
       eventEmitter as unknown as EventEmitter2,
+      dataSource as unknown as DataSource,
     );
   });
 
@@ -122,7 +134,7 @@ describe('ClassSessionService', () => {
   describe('createRecurring', () => {
     it('expands every matching day in the range and emits one event per session', async () => {
       gymClassRepository.findByUuid.mockResolvedValue(buildClass());
-      sessionRepository.saveMany.mockImplementation(async (sessions) =>
+      manager.save.mockImplementation(async (_, sessions: ClassSession[]) =>
         sessions.map((s, idx) => withUuid(s, `uuid-${idx}`)),
       );
 
@@ -135,7 +147,10 @@ describe('ClassSessionService', () => {
       });
 
       expect(result).toHaveLength(3);
-      expect(sessionRepository.saveMany.mock.calls[0][0]).toHaveLength(3);
+      expect(manager.save).toHaveBeenCalledWith(
+        ClassSession,
+        expect.any(Array),
+      );
       expect(eventEmitter.emit).toHaveBeenCalledTimes(3);
     });
 
@@ -151,7 +166,7 @@ describe('ClassSessionService', () => {
           endDate: '2000-06-03',
         }),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(sessionRepository.saveMany).not.toHaveBeenCalled();
+      expect(dataSource.transaction).not.toHaveBeenCalled();
     });
   });
 

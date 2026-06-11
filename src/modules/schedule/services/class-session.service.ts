@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { ClassSessionServiceInterface } from '../contracts/class-session-service.interface';
 import { ClassSessionQueryDto } from '../dto/class-session-query.dto';
 import { ClassSessionResponseDto } from '../dto/class-session-response.dto';
@@ -34,6 +36,7 @@ export class ClassSessionService implements ClassSessionServiceInterface {
     @Inject(GYM_CLASS_REPOSITORY)
     private readonly gymClassRepository: GymClassRepositoryInterface,
     private readonly eventEmitter: EventEmitter2,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
   async create(dto: CreateClassSessionDto): Promise<ClassSessionResponseDto> {
@@ -69,7 +72,9 @@ export class ClassSessionService implements ClassSessionServiceInterface {
     const sessions = startDates.map((startsAt) =>
       this.buildSession(gymClass, startsAt),
     );
-    const saved = await this.sessionRepository.saveMany(sessions);
+    const saved = await this.dataSource.transaction((manager) =>
+      manager.save(ClassSession, sessions),
+    );
     saved.forEach((session) => this.emitCreated(session));
 
     return saved.map((session) => ClassSessionResponseDto.fromEntity(session));

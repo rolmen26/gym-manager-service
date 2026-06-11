@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DataSource, EntityManager } from 'typeorm';
 import { Booking } from '../../../../src/modules/booking/entities/booking.entity';
 import { BookingStatus } from '../../../../src/modules/booking/enums/booking-status.enum';
 import { BookingCancelledEvent } from '../../../../src/modules/booking/events/booking-cancelled.event';
@@ -14,6 +15,10 @@ describe('BookingService', () => {
   let service: BookingService;
   let repository: jest.Mocked<BookingRepositoryInterface>;
   let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emit'>>;
+  let manager: jest.Mocked<
+    Pick<EntityManager, 'query' | 'findOneBy' | 'count' | 'save' | 'findBy'>
+  >;
+  let dataSource: jest.Mocked<Pick<DataSource, 'transaction'>>;
 
   const MEMBER_UUID = '22222222-2222-2222-2222-222222222222';
   const SESSION_UUID = '66666666-6666-6666-6666-666666666666';
@@ -58,9 +63,25 @@ describe('BookingService', () => {
       findSession: jest.fn(),
     };
     eventEmitter = { emit: jest.fn() };
+    manager = {
+      query: jest.fn().mockResolvedValue(undefined),
+      findOneBy: jest.fn(),
+      count: jest.fn(),
+      save: jest.fn(),
+      findBy: jest.fn(),
+    };
+    dataSource = {
+      transaction: jest
+        .fn()
+        .mockImplementation(<T>(cb: (em: EntityManager) => Promise<T>) =>
+          cb(manager as unknown as EntityManager),
+        ),
+    } as jest.Mocked<Pick<DataSource, 'transaction'>>;
+
     service = new BookingService(
       repository,
       eventEmitter as unknown as EventEmitter2,
+      dataSource as unknown as DataSource,
     );
   });
 
@@ -68,9 +89,9 @@ describe('BookingService', () => {
     repository.memberExists.mockResolvedValue(true);
     repository.hasActiveMembership.mockResolvedValue(true);
     repository.findSession.mockResolvedValue(futureSession());
-    repository.findActiveByMemberAndSession.mockResolvedValue(null);
-    repository.countActiveBySession.mockResolvedValue(0);
-    repository.save.mockImplementation(async (b) => {
+    manager.findOneBy.mockResolvedValue(null);
+    manager.count.mockResolvedValue(0);
+    manager.save.mockImplementation(async (_entity, b: Booking) => {
       b.uuid = BOOKING_UUID;
       return b;
     });
@@ -96,7 +117,7 @@ describe('BookingService', () => {
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(repository.save).not.toHaveBeenCalled();
+      expect(dataSource.transaction).not.toHaveBeenCalled();
     });
 
     it('rejects when the member has no active membership', async () => {
@@ -146,7 +167,7 @@ describe('BookingService', () => {
       repository.memberExists.mockResolvedValue(true);
       repository.hasActiveMembership.mockResolvedValue(true);
       repository.findSession.mockResolvedValue(futureSession());
-      repository.findActiveByMemberAndSession.mockResolvedValue(buildBooking());
+      manager.findOneBy.mockResolvedValue(buildBooking());
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
         BadRequestException,
@@ -159,8 +180,8 @@ describe('BookingService', () => {
       repository.findSession.mockResolvedValue(
         futureSession({ capacitySnapshot: 2 }),
       );
-      repository.findActiveByMemberAndSession.mockResolvedValue(null);
-      repository.countActiveBySession.mockResolvedValue(2);
+      manager.findOneBy.mockResolvedValue(null);
+      manager.count.mockResolvedValue(2);
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
         BadRequestException,
@@ -199,8 +220,8 @@ describe('BookingService', () => {
         buildBooking({ uuid: 'b1' }),
         buildBooking({ uuid: 'b2' }),
       ];
-      repository.findActiveBySession.mockResolvedValue(bookings);
-      repository.saveMany.mockImplementation(async (b) => b);
+      manager.findBy.mockResolvedValue(bookings);
+      manager.save.mockImplementation(async (_, b) => b);
 
       await service.cancelForSession(SESSION_UUID);
 
@@ -211,11 +232,11 @@ describe('BookingService', () => {
     });
 
     it('does nothing when there are no active bookings', async () => {
-      repository.findActiveBySession.mockResolvedValue([]);
+      manager.findBy.mockResolvedValue([]);
 
       await service.cancelForSession(SESSION_UUID);
 
-      expect(repository.saveMany).not.toHaveBeenCalled();
+      expect(manager.save).not.toHaveBeenCalled();
       expect(eventEmitter.emit).not.toHaveBeenCalled();
     });
   });

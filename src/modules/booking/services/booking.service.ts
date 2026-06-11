@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { BookingServiceInterface } from '../contracts/booking-service.interface';
 import { BookingQueryDto } from '../dto/booking-query.dto';
 import { BookingResponseDto } from '../dto/booking-response.dto';
@@ -27,6 +29,7 @@ export class BookingService implements BookingServiceInterface {
     @Inject(BOOKING_REPOSITORY)
     private readonly bookingRepository: BookingRepositoryInterface,
     private readonly eventEmitter: EventEmitter2,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
   async create(dto: CreateBookingDto): Promise<BookingResponseDto> {
@@ -65,30 +68,38 @@ export class BookingService implements BookingServiceInterface {
       );
     }
 
-    const duplicate = await this.bookingRepository.findActiveByMemberAndSession(
-      dto.memberUuid,
-      dto.sessionUuid,
-    );
-    if (duplicate) {
-      throw new BadRequestException(
-        'Member already has an active booking for this session',
+    const saved = await this.dataSource.transaction(async (manager) => {
+      await manager.query(
+        `SELECT 1 FROM class_sessions WHERE uuid = $1 FOR UPDATE`,
+        [dto.sessionUuid],
       );
-    }
 
-    const activeCount = await this.bookingRepository.countActiveBySession(
-      dto.sessionUuid,
-    );
-    if (activeCount >= session.capacitySnapshot) {
-      throw new BadRequestException('Class session is at full capacity');
-    }
+      const duplicate = await manager.findOneBy(Booking, {
+        memberUuid: dto.memberUuid,
+        sessionUuid: dto.sessionUuid,
+        status: BookingStatus.Booked,
+      });
+      if (duplicate) {
+        throw new BadRequestException(
+          'Member already has an active booking for this session',
+        );
+      }
 
-    const booking = new Booking();
-    booking.memberUuid = dto.memberUuid;
-    booking.sessionUuid = dto.sessionUuid;
-    booking.bookedAt = new Date();
-    booking.status = BookingStatus.Booked;
+      const activeCount = await manager.count(Booking, {
+        where: { sessionUuid: dto.sessionUuid, status: BookingStatus.Booked },
+      });
+      if (activeCount >= session.capacitySnapshot) {
+        throw new BadRequestException('Class session is at full capacity');
+      }
 
-    const saved = await this.bookingRepository.save(booking);
+      const booking = new Booking();
+      booking.memberUuid = dto.memberUuid;
+      booking.sessionUuid = dto.sessionUuid;
+      booking.bookedAt = new Date();
+      booking.status = BookingStatus.Booked;
+
+      return manager.save(Booking, booking);
+    });
 
     this.eventEmitter.emit(
       BookingCreatedEvent.eventName,
@@ -138,16 +149,20 @@ export class BookingService implements BookingServiceInterface {
   }
 
   async cancelForSession(sessionUuid: string): Promise<void> {
-    const bookings =
-      await this.bookingRepository.findActiveBySession(sessionUuid);
-    if (bookings.length === 0) return;
+    const cancelled = await this.dataSource.transaction(async (manager) => {
+      const bookings = await manager.findBy(Booking, {
+        sessionUuid,
+        status: BookingStatus.Booked,
+      });
+      if (bookings.length === 0) return [];
 
-    bookings.forEach((booking) => {
-      booking.status = BookingStatus.Cancelled;
+      bookings.forEach((b) => {
+        b.status = BookingStatus.Cancelled;
+      });
+      return manager.save(Booking, bookings);
     });
-    const saved = await this.bookingRepository.saveMany(bookings);
 
-    saved.forEach((booking) => {
+    for (const booking of cancelled) {
       this.eventEmitter.emit(
         BookingCancelledEvent.eventName,
         new BookingCancelledEvent(
@@ -156,7 +171,7 @@ export class BookingService implements BookingServiceInterface {
           booking.sessionUuid,
         ),
       );
-    });
+    }
   }
 
   private async getOrFail(uuid: string): Promise<Booking> {
