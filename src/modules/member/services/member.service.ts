@@ -1,7 +1,4 @@
-import {
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { MemberServiceInterface } from '../contracts/member-service.interface';
 import { CreateMemberDto } from '../dto/create-member.dto';

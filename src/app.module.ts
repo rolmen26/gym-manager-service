@@ -15,6 +15,8 @@ import { InstructorModule } from './modules/instructor/instructor.module';
 import { MemberModule } from './modules/member/member.module';
 import { MembershipModule } from './modules/membership/membership.module';
 import { RankModule } from './modules/rank/rank.module';
+import { BillingModule } from './modules/billing/billing.module';
+import { ContractModule } from './modules/contract/contract.module';
 import { ScheduleModule } from './modules/schedule/schedule.module';
 import { RolesGuard } from './shared/guards/roles.guard';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -26,10 +28,12 @@ import { CacheModule } from '@nestjs/cache-manager';
     TypeOrmModule.forRoot(buildDataSourceOptions()),
     EventEmitterModule.forRoot(),
     CacheModule.register({ isGlobal: true, ttl: 60000 }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 10,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 10,
+      },
+    ]),
     AuthModule,
     FileUploadModule,
     MemberModule,
@@ -40,6 +44,8 @@ import { CacheModule } from '@nestjs/cache-manager';
     ScheduleModule,
     BookingModule,
     RankModule,
+    BillingModule,
+    ContractModule,
     DashboardModule,
   ],
   providers: [

@@ -63,6 +63,8 @@ services:
       options:
         max-size: '5m'
         max-file: '2'
+    networks:
+      - gym-manager-network
   mailer:
     image: axllent/mailpit:latest
     container_name: gym-manager-mailer
