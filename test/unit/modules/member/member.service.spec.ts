@@ -10,6 +10,7 @@ describe('MemberService', () => {
   let service: MemberService;
   let memberRepository: jest.Mocked<MemberRepositoryInterface>;
   let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emit'>>;
+  let fileUploadService: { getPublicUrl: jest.Mock; remove: jest.Mock };
 
   const buildMember = (overrides: Partial<Member> = {}): Member => {
     const member = new Member();
@@ -34,10 +35,12 @@ describe('MemberService', () => {
       softRemove: jest.fn(),
     };
     eventEmitter = { emit: jest.fn() };
+    fileUploadService = { getPublicUrl: jest.fn(), remove: jest.fn() };
 
     service = new MemberService(
       memberRepository,
       eventEmitter as unknown as EventEmitter2,
+      fileUploadService,
     );
   });
 
