@@ -16,4 +16,5 @@ export interface MemberServiceInterface {
   delete(uuid: string): Promise<void>;
   activate(uuid: string): Promise<MemberResponseDto>;
   deactivate(uuid: string): Promise<MemberResponseDto>;
+  updateAvatar(uuid: string, avatarUrl: string): Promise<MemberResponseDto>;
 }

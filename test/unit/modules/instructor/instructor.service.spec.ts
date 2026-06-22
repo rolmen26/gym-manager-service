@@ -7,14 +7,13 @@ import { InstructorService } from '../../../../src/modules/instructor/services/i
 describe('InstructorService', () => {
   let service: InstructorService;
   let repository: jest.Mocked<InstructorRepositoryInterface>;
+  let fileUploadService: { getPublicUrl: jest.Mock; remove: jest.Mock };
 
   const INSTRUCTOR_UUID = '44444444-4444-4444-4444-444444444444';
   const DANZA = '11111111-1111-1111-1111-111111111111';
   const KUNGFU = '22222222-2222-2222-2222-222222222222';
 
-  const buildInstructor = (
-    overrides: Partial<Instructor> = {},
-  ): Instructor => {
+  const buildInstructor = (overrides: Partial<Instructor> = {}): Instructor => {
     const instructor = new Instructor();
     instructor.id = '1';
     instructor.uuid = INSTRUCTOR_UUID;
@@ -35,7 +34,8 @@ describe('InstructorService', () => {
       softRemove: jest.fn(),
       countActiveDisciplines: jest.fn(),
     };
-    service = new InstructorService(repository);
+    fileUploadService = { getPublicUrl: jest.fn(), remove: jest.fn() };
+    service = new InstructorService(repository, fileUploadService);
   });
 
   describe('create', () => {
@@ -56,7 +56,7 @@ describe('InstructorService', () => {
     });
 
     it('defaults specialties to an empty array and skips validation', async () => {
-      repository.save.mockImplementation(async (i) => i as Instructor);
+      repository.save.mockImplementation(async (i) => i);
 
       await service.create({ name: 'Sin Especialidad' });
 
@@ -66,7 +66,7 @@ describe('InstructorService', () => {
 
     it('dedupes specialties before validating', async () => {
       repository.countActiveDisciplines.mockResolvedValue(1);
-      repository.save.mockImplementation(async (i) => i as Instructor);
+      repository.save.mockImplementation(async (i) => i);
 
       await service.create({ name: 'Laura', specialtyUuids: [DANZA, DANZA] });
 

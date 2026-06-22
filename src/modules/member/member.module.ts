@@ -6,9 +6,10 @@ import { Member } from './entities/member.entity';
 import { MEMBER_REPOSITORY } from './repositories/member-repository.interface';
 import { MemberRepository } from './repositories/member.repository';
 import { MemberService } from './services/member.service';
+import { FileUploadModule } from '../file-upload/file-upload.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Member])],
+  imports: [TypeOrmModule.forFeature([Member]), FileUploadModule],
   controllers: [MemberController],
   providers: [
     { provide: MEMBER_SERVICE, useClass: MemberService },

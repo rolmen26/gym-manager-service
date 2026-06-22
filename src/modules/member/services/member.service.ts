@@ -1,8 +1,6 @@
 import {
-  BadRequestException,
   Inject,
   Injectable,
-  NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { MemberServiceInterface } from '../contracts/member-service.interface';
@@ -13,10 +11,18 @@ import { Member } from '../entities/member.entity';
 import { MemberStatus } from '../enums/member-status.enum';
 import { MemberCreatedEvent } from '../events/member-created.event';
 import {
+  BadRequestDomainException,
+  NotFoundDomainException,
+} from '../../../shared/exceptions/domain.exception';
+import {
   MEMBER_REPOSITORY,
   type MemberRepositoryInterface,
 } from '../repositories/member-repository.interface';
 import { PaginatedResponseDto } from '../../../shared/dto/paginated-response.dto';
+import {
+  FILE_UPLOAD_SERVICE,
+  type FileUploadServiceInterface,
+} from '../../file-upload/contracts/file-upload-service.interface';
 
 @Injectable()
 export class MemberService implements MemberServiceInterface {
@@ -24,6 +30,8 @@ export class MemberService implements MemberServiceInterface {
     @Inject(MEMBER_REPOSITORY)
     private readonly memberRepository: MemberRepositoryInterface,
     private readonly eventEmitter: EventEmitter2,
+    @Inject(FILE_UPLOAD_SERVICE)
+    private readonly fileUploadService: FileUploadServiceInterface,
   ) {}
 
   async create(dto: CreateMemberDto): Promise<MemberResponseDto> {
@@ -34,6 +42,11 @@ export class MemberService implements MemberServiceInterface {
     member.lastName = dto.lastName;
     member.email = dto.email;
     member.status = MemberStatus.Active;
+    member.gender = dto.gender ?? null;
+    member.phone = dto.phone ?? null;
+    member.birthday = dto.birthday ?? null;
+    member.address = dto.address ?? null;
+    member.emergencyContacts = dto.emergencyContacts ?? [];
 
     const saved = await this.memberRepository.save(member);
 
@@ -76,6 +89,13 @@ export class MemberService implements MemberServiceInterface {
     }
     if (dto.firstName !== undefined) member.firstName = dto.firstName;
     if (dto.lastName !== undefined) member.lastName = dto.lastName;
+    if (dto.gender !== undefined) member.gender = dto.gender;
+    if (dto.phone !== undefined) member.phone = dto.phone;
+    if (dto.birthday !== undefined) member.birthday = dto.birthday;
+    if (dto.address !== undefined) member.address = dto.address;
+    if (dto.emergencyContacts !== undefined) {
+      member.emergencyContacts = dto.emergencyContacts;
+    }
 
     const saved = await this.memberRepository.save(member);
     return MemberResponseDto.fromEntity(saved);
@@ -94,6 +114,20 @@ export class MemberService implements MemberServiceInterface {
     return this.changeStatus(uuid, MemberStatus.Inactive);
   }
 
+  async updateAvatar(
+    uuid: string,
+    avatarUrl: string,
+  ): Promise<MemberResponseDto> {
+    const member = await this.getOrFail(uuid);
+    const previousAvatarUrl = member.avatarUrl;
+    member.avatarUrl = avatarUrl;
+    const saved = await this.memberRepository.save(member);
+    if (previousAvatarUrl && previousAvatarUrl !== avatarUrl) {
+      this.fileUploadService.remove(previousAvatarUrl);
+    }
+    return MemberResponseDto.fromEntity(saved);
+  }
+
   private async changeStatus(
     uuid: string,
     status: MemberStatus,
@@ -110,15 +144,15 @@ export class MemberService implements MemberServiceInterface {
   private async getOrFail(uuid: string): Promise<Member> {
     const member = await this.memberRepository.findByUuid(uuid);
     if (!member) {
-      throw new NotFoundException(`Member with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(`Member with uuid ${uuid} not found`);
     }
     return member;
   }
 
   private async ensureEmailIsFree(email: string): Promise<void> {
-    const existing = await this.memberRepository.findByEmail(email);
-    if (existing) {
-      throw new BadRequestException('Email is already in use');
+    const exists = await this.memberRepository.findByEmail(email);
+    if (exists) {
+      throw new BadRequestDomainException('Email is already in use');
     }
   }
 }

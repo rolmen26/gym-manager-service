@@ -18,6 +18,9 @@ export class UserResponseDto {
   @ApiProperty({ enum: UserRole })
   role: UserRole;
 
+  @ApiProperty({ nullable: true })
+  avatarUrl: string | null;
+
   static fromEntity(user: User): UserResponseDto {
     const dto = new UserResponseDto();
     dto.id = user.uuid;
@@ -25,6 +28,7 @@ export class UserResponseDto {
     dto.firstName = user.firstName;
     dto.lastName = user.lastName;
     dto.role = user.role;
+    dto.avatarUrl = user.avatarUrl ?? null;
     return dto;
   }
 }

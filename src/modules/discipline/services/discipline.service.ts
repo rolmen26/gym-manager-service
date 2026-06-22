@@ -29,6 +29,7 @@ export class DisciplineService implements DisciplineServiceInterface {
     const discipline = new Discipline();
     discipline.name = dto.name;
     discipline.status = DisciplineStatus.Active;
+    discipline.ranks = dto.ranks ?? [];
 
     const saved = await this.disciplineRepository.save(discipline);
     return DisciplineResponseDto.fromEntity(saved);
@@ -61,6 +62,7 @@ export class DisciplineService implements DisciplineServiceInterface {
       await this.ensureNameIsFree(dto.name);
       discipline.name = dto.name;
     }
+    if (dto.ranks !== undefined) discipline.ranks = dto.ranks;
 
     const saved = await this.disciplineRepository.save(discipline);
     return DisciplineResponseDto.fromEntity(saved);

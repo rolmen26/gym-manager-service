@@ -36,7 +36,10 @@ describe('GymClassService', () => {
     return gymClass;
   };
 
-  const activeDiscipline: DisciplineSnapshot = { name: 'Danza', status: 'active' };
+  const activeDiscipline: DisciplineSnapshot = {
+    name: 'Danza',
+    status: 'active',
+  };
   const danzaInstructor: InstructorSnapshot = {
     name: 'Laura Pérez',
     status: 'active',

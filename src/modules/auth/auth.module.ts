@@ -10,6 +10,7 @@ import { USER_REPOSITORY } from './repositories/user-repository.interface';
 import { UserRepository } from './repositories/user.repository';
 import { AuthService } from './services/auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { FileUploadModule } from '../file-upload/file-upload.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     PassportModule,
     ConfigModule,
     JwtModule.register({}),
+    FileUploadModule,
   ],
   controllers: [AuthController],
   providers: [

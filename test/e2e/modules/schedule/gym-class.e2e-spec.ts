@@ -98,9 +98,7 @@ describe('GymClass (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/gym-classes')
       .set(auth())
-      .send(
-        classPayload('00000000-0000-0000-0000-000000000000', instructorId),
-      )
+      .send(classPayload('00000000-0000-0000-0000-000000000000', instructorId))
       .expect(404);
   });
 
