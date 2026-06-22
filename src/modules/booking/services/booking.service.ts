@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -37,7 +36,7 @@ export class BookingService implements BookingServiceInterface {
       dto.memberUuid,
     );
     if (!memberFound) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Member with uuid ${dto.memberUuid} not found`,
       );
     }
@@ -46,24 +45,24 @@ export class BookingService implements BookingServiceInterface {
       dto.memberUuid,
     );
     if (!hasActive) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'Member does not have an active membership',
       );
     }
 
     const session = await this.bookingRepository.findSession(dto.sessionUuid);
     if (!session) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Class session with uuid ${dto.sessionUuid} not found`,
       );
     }
     if (session.status !== SCHEDULED_SESSION_STATUS) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'Class session is not available for booking',
       );
     }
     if (session.startsAt.getTime() <= Date.now()) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'Cannot book a session that already started',
       );
     }
@@ -80,7 +79,7 @@ export class BookingService implements BookingServiceInterface {
         status: BookingStatus.Booked,
       });
       if (duplicate) {
-        throw new BadRequestException(
+        throw new BadRequestDomainException(
           'Member already has an active booking for this session',
         );
       }
@@ -89,7 +88,9 @@ export class BookingService implements BookingServiceInterface {
         where: { sessionUuid: dto.sessionUuid, status: BookingStatus.Booked },
       });
       if (activeCount >= session.capacitySnapshot) {
-        throw new BadRequestException('Class session is at full capacity');
+        throw new BadRequestDomainException(
+          'Class session is at full capacity',
+        );
       }
 
       const booking = new Booking();
@@ -130,7 +131,9 @@ export class BookingService implements BookingServiceInterface {
   async cancel(uuid: string): Promise<BookingResponseDto> {
     const booking = await this.getOrFail(uuid);
     if (booking.status !== BookingStatus.Booked) {
-      throw new BadRequestException('Only active bookings can be cancelled');
+      throw new BadRequestDomainException(
+        'Only active bookings can be cancelled',
+      );
     }
 
     booking.status = BookingStatus.Cancelled;
@@ -177,7 +180,7 @@ export class BookingService implements BookingServiceInterface {
   private async getOrFail(uuid: string): Promise<Booking> {
     const booking = await this.bookingRepository.findByUuid(uuid);
     if (!booking) {
-      throw new NotFoundException(`Booking with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(`Booking with uuid ${uuid} not found`);
     }
     return booking;
   }

@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Attendance } from '../../../../src/modules/attendance/entities/attendance.entity';
 import { AttendanceStatus } from '../../../../src/modules/attendance/enums/attendance-status.enum';
@@ -75,12 +75,12 @@ describe('AttendanceService', () => {
       );
     });
 
-    it('throws NotFoundException when the member does not exist', async () => {
+    it('throws NotFoundDomainException when the member does not exist', async () => {
       attendanceRepository.memberExists.mockResolvedValue(false);
 
       await expect(
         service.checkIn({ memberUuid: MEMBER_UUID }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(NotFoundDomainException);
       expect(attendanceRepository.save).not.toHaveBeenCalled();
     });
 
@@ -90,7 +90,7 @@ describe('AttendanceService', () => {
 
       await expect(
         service.checkIn({ memberUuid: MEMBER_UUID }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(attendanceRepository.save).not.toHaveBeenCalled();
     });
 
@@ -103,7 +103,7 @@ describe('AttendanceService', () => {
 
       await expect(
         service.checkIn({ memberUuid: MEMBER_UUID }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(attendanceRepository.save).not.toHaveBeenCalled();
     });
   });
@@ -142,15 +142,15 @@ describe('AttendanceService', () => {
       attendanceRepository.findByUuid.mockResolvedValue(existing);
 
       await expect(service.checkOut(existing.uuid)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
-    it('throws NotFoundException when the attendance does not exist', async () => {
+    it('throws NotFoundDomainException when the attendance does not exist', async () => {
       attendanceRepository.findByUuid.mockResolvedValue(null);
 
       await expect(service.checkOut('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });
@@ -184,10 +184,10 @@ describe('AttendanceService', () => {
   });
 
   describe('findByUuid', () => {
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       attendanceRepository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });

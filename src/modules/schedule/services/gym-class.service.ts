@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { GymClassServiceInterface } from '../contracts/gym-class-service.interface';
 import { CreateGymClassDto } from '../dto/create-gym-class.dto';
 import { GymClassQueryDto } from '../dto/gym-class-query.dto';
@@ -138,7 +137,9 @@ export class GymClassService implements GymClassServiceInterface {
   private async getOrFail(uuid: string): Promise<GymClass> {
     const gymClass = await this.gymClassRepository.findByUuid(uuid);
     if (!gymClass) {
-      throw new NotFoundException(`Gym class with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Gym class with uuid ${uuid} not found`,
+      );
     }
     return gymClass;
   }
@@ -146,7 +147,7 @@ export class GymClassService implements GymClassServiceInterface {
   private async ensureNameIsFree(name: string): Promise<void> {
     const existing = await this.gymClassRepository.findByName(name);
     if (existing) {
-      throw new BadRequestException('Gym class name is already in use');
+      throw new BadRequestDomainException('Gym class name is already in use');
     }
   }
 
@@ -155,10 +156,12 @@ export class GymClassService implements GymClassServiceInterface {
   ): Promise<DisciplineSnapshot> {
     const discipline = await this.gymClassRepository.findDiscipline(uuid);
     if (!discipline) {
-      throw new NotFoundException(`Discipline with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Discipline with uuid ${uuid} not found`,
+      );
     }
     if (discipline.status !== ACTIVE_STATUS) {
-      throw new BadRequestException('Discipline is not active');
+      throw new BadRequestDomainException('Discipline is not active');
     }
     return discipline;
   }
@@ -170,15 +173,15 @@ export class GymClassService implements GymClassServiceInterface {
     const instructor =
       await this.gymClassRepository.findInstructor(instructorUuid);
     if (!instructor) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Instructor with uuid ${instructorUuid} not found`,
       );
     }
     if (instructor.status !== ACTIVE_STATUS) {
-      throw new BadRequestException('Instructor is not active');
+      throw new BadRequestDomainException('Instructor is not active');
     }
     if (!instructor.specialtyUuids.includes(disciplineUuid)) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'Instructor does not teach this discipline',
       );
     }

@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { InstructorServiceInterface } from '../contracts/instructor-service.interface';
 import { CreateInstructorDto } from '../dto/create-instructor.dto';
 import { InstructorResponseDto } from '../dto/instructor-response.dto';
@@ -127,7 +126,9 @@ export class InstructorService implements InstructorServiceInterface {
   private async getOrFail(uuid: string): Promise<Instructor> {
     const instructor = await this.instructorRepository.findByUuid(uuid);
     if (!instructor) {
-      throw new NotFoundException(`Instructor with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Instructor with uuid ${uuid} not found`,
+      );
     }
     return instructor;
   }
@@ -141,7 +142,7 @@ export class InstructorService implements InstructorServiceInterface {
     const activeCount =
       await this.instructorRepository.countActiveDisciplines(uuids);
     if (activeCount !== uuids.length) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'One or more disciplines are invalid or inactive',
       );
     }

@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { Discipline } from '../../../../src/modules/discipline/entities/discipline.entity';
 import { DisciplineStatus } from '../../../../src/modules/discipline/enums/discipline-status.enum';
 import { DisciplineRepositoryInterface } from '../../../../src/modules/discipline/repositories/discipline-repository.interface';
@@ -50,17 +50,17 @@ describe('DisciplineService', () => {
       repository.findByName.mockResolvedValue(buildDiscipline());
 
       await expect(service.create({ name: 'Danza' })).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
       expect(repository.save).not.toHaveBeenCalled();
     });
   });
 
   describe('findByUuid', () => {
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       repository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });

@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -64,7 +63,7 @@ export class ClassSessionService implements ClassSessionServiceInterface {
     ).filter((date) => date.getTime() > Date.now());
 
     if (startDates.length === 0) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'No future sessions match the given recurrence',
       );
     }
@@ -100,7 +99,9 @@ export class ClassSessionService implements ClassSessionServiceInterface {
   async cancel(uuid: string): Promise<ClassSessionResponseDto> {
     const session = await this.getOrFail(uuid);
     if (session.status !== ClassSessionStatus.Scheduled) {
-      throw new BadRequestException('Only scheduled sessions can be cancelled');
+      throw new BadRequestDomainException(
+        'Only scheduled sessions can be cancelled',
+      );
     }
 
     session.status = ClassSessionStatus.Cancelled;
@@ -140,10 +141,12 @@ export class ClassSessionService implements ClassSessionServiceInterface {
   private async getActiveClassOrFail(uuid: string): Promise<GymClass> {
     const gymClass = await this.gymClassRepository.findByUuid(uuid);
     if (!gymClass) {
-      throw new NotFoundException(`Gym class with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Gym class with uuid ${uuid} not found`,
+      );
     }
     if (gymClass.status !== GymClassStatus.Active) {
-      throw new BadRequestException('Gym class is not active');
+      throw new BadRequestDomainException('Gym class is not active');
     }
     return gymClass;
   }
@@ -151,14 +154,16 @@ export class ClassSessionService implements ClassSessionServiceInterface {
   private async getOrFail(uuid: string): Promise<ClassSession> {
     const session = await this.sessionRepository.findByUuid(uuid);
     if (!session) {
-      throw new NotFoundException(`Class session with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Class session with uuid ${uuid} not found`,
+      );
     }
     return session;
   }
 
   private ensureFuture(startsAt: Date): void {
     if (startsAt.getTime() <= Date.now()) {
-      throw new BadRequestException('Session must start in the future');
+      throw new BadRequestDomainException('Session must start in the future');
     }
   }
 
@@ -171,7 +176,9 @@ export class ClassSessionService implements ClassSessionServiceInterface {
     const start = new Date(`${startDate}T00:00:00.000Z`);
     const end = new Date(`${endDate}T00:00:00.000Z`);
     if (start.getTime() > end.getTime()) {
-      throw new BadRequestException('startDate must be on or before endDate');
+      throw new BadRequestDomainException(
+        'startDate must be on or before endDate',
+      );
     }
 
     const days = new Set(daysOfWeek);

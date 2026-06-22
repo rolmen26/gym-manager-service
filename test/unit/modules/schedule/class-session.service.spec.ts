@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource, EntityManager } from 'typeorm';
 import { ClassSession } from '../../../../src/modules/schedule/entities/class-session.entity';
@@ -108,16 +108,16 @@ describe('ClassSessionService', () => {
           classUuid: CLASS_UUID,
           startsAt: '2000-01-01T10:00:00.000Z',
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(sessionRepository.save).not.toHaveBeenCalled();
     });
 
-    it('throws NotFoundException when the class does not exist', async () => {
+    it('throws NotFoundDomainException when the class does not exist', async () => {
       gymClassRepository.findByUuid.mockResolvedValue(null);
 
       await expect(
         service.create({ classUuid: CLASS_UUID, startsAt: FUTURE_START }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(NotFoundDomainException);
     });
 
     it('rejects when the class is inactive', async () => {
@@ -127,7 +127,7 @@ describe('ClassSessionService', () => {
 
       await expect(
         service.create({ classUuid: CLASS_UUID, startsAt: FUTURE_START }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
     });
   });
 
@@ -165,7 +165,7 @@ describe('ClassSessionService', () => {
           startDate: '2000-06-01',
           endDate: '2000-06-03',
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(dataSource.transaction).not.toHaveBeenCalled();
     });
   });
@@ -207,7 +207,7 @@ describe('ClassSessionService', () => {
       );
 
       await expect(service.cancel(SESSION_UUID)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });

@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { MembershipPlan } from '../../../../src/modules/membership/entities/membership-plan.entity';
 import { Membership } from '../../../../src/modules/membership/entities/membership.entity';
@@ -142,22 +142,22 @@ describe('MembershipService', () => {
       expect(savedArg.planNameSnapshot).toBe('Mensual');
     });
 
-    it('throws NotFoundException when the member does not exist', async () => {
+    it('throws NotFoundDomainException when the member does not exist', async () => {
       membershipRepository.memberExists.mockResolvedValue(false);
 
       await expect(
         service.create({ memberUuid: MEMBER_UUID, planUuid: PLAN_UUID }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(NotFoundDomainException);
       expect(membershipRepository.save).not.toHaveBeenCalled();
     });
 
-    it('throws NotFoundException when the plan does not exist', async () => {
+    it('throws NotFoundDomainException when the plan does not exist', async () => {
       membershipRepository.memberExists.mockResolvedValue(true);
       planRepository.findByUuid.mockResolvedValue(null);
 
       await expect(
         service.create({ memberUuid: MEMBER_UUID, planUuid: PLAN_UUID }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(NotFoundDomainException);
     });
 
     it('rejects when the plan is inactive', async () => {
@@ -168,7 +168,7 @@ describe('MembershipService', () => {
 
       await expect(
         service.create({ memberUuid: MEMBER_UUID, planUuid: PLAN_UUID }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
     });
 
     it('defaults startDate to today when not provided', async () => {
@@ -204,7 +204,7 @@ describe('MembershipService', () => {
       membershipRepository.findByUuid.mockResolvedValue(existing);
 
       await expect(service.cancel(existing.uuid)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
@@ -213,7 +213,7 @@ describe('MembershipService', () => {
       membershipRepository.findByUuid.mockResolvedValue(existing);
 
       await expect(service.cancel(existing.uuid)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });
@@ -238,7 +238,7 @@ describe('MembershipService', () => {
       membershipRepository.findByUuid.mockResolvedValue(existing);
 
       await expect(service.freeze(existing.uuid)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
@@ -261,7 +261,7 @@ describe('MembershipService', () => {
       membershipRepository.findByUuid.mockResolvedValue(existing);
 
       await expect(service.unfreeze(existing.uuid)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });
@@ -289,10 +289,10 @@ describe('MembershipService', () => {
   });
 
   describe('findByUuid', () => {
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       membershipRepository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });

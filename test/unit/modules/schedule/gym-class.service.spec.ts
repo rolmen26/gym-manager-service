@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { GymClass } from '../../../../src/modules/schedule/entities/gym-class.entity';
 import { GymClassStatus } from '../../../../src/modules/schedule/enums/gym-class-status.enum';
 import {
@@ -89,17 +89,17 @@ describe('GymClassService', () => {
       repository.findByName.mockResolvedValue(buildClass());
 
       await expect(service.create(baseDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
       expect(repository.findDiscipline).not.toHaveBeenCalled();
     });
 
-    it('throws NotFoundException when the discipline does not exist', async () => {
+    it('throws NotFoundDomainException when the discipline does not exist', async () => {
       repository.findByName.mockResolvedValue(null);
       repository.findDiscipline.mockResolvedValue(null);
 
       await expect(service.create(baseDto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
 
@@ -111,17 +111,17 @@ describe('GymClassService', () => {
       });
 
       await expect(service.create(baseDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
-    it('throws NotFoundException when the instructor does not exist', async () => {
+    it('throws NotFoundDomainException when the instructor does not exist', async () => {
       repository.findByName.mockResolvedValue(null);
       repository.findDiscipline.mockResolvedValue(activeDiscipline);
       repository.findInstructor.mockResolvedValue(null);
 
       await expect(service.create(baseDto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
 
@@ -135,7 +135,7 @@ describe('GymClassService', () => {
       });
 
       await expect(service.create(baseDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });

@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { MemberRank } from '../../../../src/modules/rank/entities/member-rank.entity';
 import { MemberRankRepositoryInterface } from '../../../../src/modules/rank/repositories/member-rank-repository.interface';
 import { DisciplineSnapshot } from '../../../../src/modules/rank/repositories/discipline-snapshot.interface';
@@ -103,7 +103,7 @@ describe('MemberRankService', () => {
       repository.memberExists.mockResolvedValue(false);
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
       expect(repository.findDiscipline).not.toHaveBeenCalled();
       expect(repository.save).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('MemberRankService', () => {
       repository.findDiscipline.mockResolvedValue(null);
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
       expect(repository.save).not.toHaveBeenCalled();
     });
@@ -127,7 +127,7 @@ describe('MemberRankService', () => {
       });
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
       expect(repository.save).not.toHaveBeenCalled();
     });
@@ -140,7 +140,7 @@ describe('MemberRankService', () => {
       });
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
       expect(repository.save).not.toHaveBeenCalled();
     });
@@ -151,7 +151,7 @@ describe('MemberRankService', () => {
 
       await expect(
         service.create({ ...dto, rank: 'purple' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(repository.save).not.toHaveBeenCalled();
     });
 
@@ -161,7 +161,7 @@ describe('MemberRankService', () => {
       repository.existsRank.mockResolvedValue(true);
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
       expect(repository.existsRank).toHaveBeenCalledWith(
         MEMBER_UUID,
@@ -181,11 +181,11 @@ describe('MemberRankService', () => {
       expect(result.id).toBe(RANK_UUID);
     });
 
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       repository.findByUuid.mockResolvedValue(null);
 
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });
@@ -227,11 +227,11 @@ describe('MemberRankService', () => {
       expect(repository.softRemove).toHaveBeenCalledWith(existing);
     });
 
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       repository.findByUuid.mockResolvedValue(null);
 
       await expect(service.delete('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
       expect(repository.softRemove).not.toHaveBeenCalled();
     });

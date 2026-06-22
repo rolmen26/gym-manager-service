@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { InstructorRankServiceInterface } from '../contracts/instructor-rank-service.interface';
 import { CreateInstructorRankDto } from '../dto/create-instructor-rank.dto';
 import { InstructorRankQueryDto } from '../dto/instructor-rank-query.dto';
@@ -32,7 +31,7 @@ export class InstructorRankService implements InstructorRankServiceInterface {
     const instructorFound =
       await this.instructorRankRepository.instructorExists(dto.instructorUuid);
     if (!instructorFound) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Instructor with uuid ${dto.instructorUuid} not found`,
       );
     }
@@ -48,7 +47,7 @@ export class InstructorRankService implements InstructorRankServiceInterface {
       dto.rank,
     );
     if (alreadyGranted) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         `Instructor already holds rank '${dto.rank}' in discipline '${discipline!.name}'`,
       );
     }
@@ -91,7 +90,7 @@ export class InstructorRankService implements InstructorRankServiceInterface {
   private async getOrFail(uuid: string): Promise<InstructorRank> {
     const rank = await this.instructorRankRepository.findByUuid(uuid);
     if (!rank) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Instructor rank with uuid ${uuid} not found`,
       );
     }

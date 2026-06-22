@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Member } from '../../../../src/modules/member/entities/member.entity';
 import { MemberStatus } from '../../../../src/modules/member/enums/member-status.enum';
@@ -87,7 +87,7 @@ describe('MemberService', () => {
           lastName: 'Y',
           email: 'ana@example.com',
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(memberRepository.save).not.toHaveBeenCalled();
       expect(eventEmitter.emit).not.toHaveBeenCalled();
     });
@@ -102,10 +102,10 @@ describe('MemberService', () => {
       expect(dto.id).toBe('22222222-2222-2222-2222-222222222222');
     });
 
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       memberRepository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });
@@ -163,15 +163,15 @@ describe('MemberService', () => {
 
       await expect(
         service.update(existing.uuid, { email: 'taken@example.com' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(memberRepository.save).not.toHaveBeenCalled();
     });
 
-    it('throws NotFoundException when the member does not exist', async () => {
+    it('throws NotFoundDomainException when the member does not exist', async () => {
       memberRepository.findByUuid.mockResolvedValue(null);
       await expect(
         service.update('missing', { firstName: 'X' }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      ).rejects.toBeInstanceOf(NotFoundDomainException);
     });
   });
 
@@ -185,10 +185,10 @@ describe('MemberService', () => {
       expect(memberRepository.softRemove).toHaveBeenCalledWith(existing);
     });
 
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       memberRepository.findByUuid.mockResolvedValue(null);
       await expect(service.delete('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });

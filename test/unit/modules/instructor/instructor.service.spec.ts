@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { Instructor } from '../../../../src/modules/instructor/entities/instructor.entity';
 import { InstructorStatus } from '../../../../src/modules/instructor/enums/instructor-status.enum';
 import { InstructorRepositoryInterface } from '../../../../src/modules/instructor/repositories/instructor-repository.interface';
@@ -79,16 +79,16 @@ describe('InstructorService', () => {
 
       await expect(
         service.create({ name: 'Laura', specialtyUuids: [DANZA, KUNGFU] }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(repository.save).not.toHaveBeenCalled();
     });
   });
 
   describe('findByUuid', () => {
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       repository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });

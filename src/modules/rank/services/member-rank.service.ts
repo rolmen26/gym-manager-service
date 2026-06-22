@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { MemberRankServiceInterface } from '../contracts/member-rank-service.interface';
 import { CreateMemberRankDto } from '../dto/create-member-rank.dto';
 import { MemberRankQueryDto } from '../dto/member-rank-query.dto';
@@ -31,7 +30,7 @@ export class MemberRankService implements MemberRankServiceInterface {
       dto.memberUuid,
     );
     if (!memberFound) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Member with uuid ${dto.memberUuid} not found`,
       );
     }
@@ -47,7 +46,7 @@ export class MemberRankService implements MemberRankServiceInterface {
       dto.rank,
     );
     if (alreadyGranted) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         `Member already holds rank '${dto.rank}' in discipline '${discipline!.name}'`,
       );
     }
@@ -90,7 +89,9 @@ export class MemberRankService implements MemberRankServiceInterface {
   private async getOrFail(uuid: string): Promise<MemberRank> {
     const rank = await this.memberRankRepository.findByUuid(uuid);
     if (!rank) {
-      throw new NotFoundException(`Member rank with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Member rank with uuid ${uuid} not found`,
+      );
     }
     return rank;
   }

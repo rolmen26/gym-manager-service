@@ -21,3 +21,9 @@ export class BadRequestDomainException extends DomainException {
     super(message, code, 400);
   }
 }
+
+export class UnauthorizedDomainException extends DomainException {
+  constructor(message: string, code: string = 'UNAUTHORIZED') {
+    super(message, code, 401);
+  }
+}

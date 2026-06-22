@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { DisciplineServiceInterface } from '../contracts/discipline-service.interface';
 import { CreateDisciplineDto } from '../dto/create-discipline.dto';
 import { DisciplineResponseDto } from '../dto/discipline-response.dto';
@@ -97,7 +96,9 @@ export class DisciplineService implements DisciplineServiceInterface {
   private async getOrFail(uuid: string): Promise<Discipline> {
     const discipline = await this.disciplineRepository.findByUuid(uuid);
     if (!discipline) {
-      throw new NotFoundException(`Discipline with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Discipline with uuid ${uuid} not found`,
+      );
     }
     return discipline;
   }
@@ -105,7 +106,7 @@ export class DisciplineService implements DisciplineServiceInterface {
   private async ensureNameIsFree(name: string): Promise<void> {
     const existing = await this.disciplineRepository.findByName(name);
     if (existing) {
-      throw new BadRequestException('Discipline name is already in use');
+      throw new BadRequestDomainException('Discipline name is already in use');
     }
   }
 }

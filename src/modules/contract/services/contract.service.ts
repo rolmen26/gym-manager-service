@@ -1,4 +1,5 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { NotFoundDomainException } from '../../../shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -38,7 +39,7 @@ export class ContractService implements ContractServiceInterface {
       .getRawOne<{ exists: number }>();
 
     if (!memberExists) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Member with uuid ${dto.memberUuid} not found`,
       );
     }
@@ -63,7 +64,7 @@ export class ContractService implements ContractServiceInterface {
   async findByUuid(uuid: string): Promise<ContractResponseDto> {
     const contract = await this.contractRepository.findByUuid(uuid);
     if (!contract) {
-      throw new NotFoundException(`Contract with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(`Contract with uuid ${uuid} not found`);
     }
     return this.mapToResponse(contract);
   }
@@ -111,7 +112,7 @@ export class ContractService implements ContractServiceInterface {
   async terminate(uuid: string): Promise<ContractResponseDto> {
     const contract = await this.contractRepository.findByUuid(uuid);
     if (!contract) {
-      throw new NotFoundException(`Contract with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(`Contract with uuid ${uuid} not found`);
     }
 
     contract.status = ContractStatus.Terminated;

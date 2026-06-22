@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestDomainException } from '../../../shared/exceptions/domain.exception';
 import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
@@ -27,7 +27,9 @@ export function imageFileFilter(
 ): void {
   if (!file.mimetype.match(/^image\/(jpeg|png|webp)$/)) {
     cb(
-      new BadRequestException('Only JPEG, PNG and WebP images are allowed'),
+      new BadRequestDomainException(
+        'Only JPEG, PNG and WebP images are allowed',
+      ),
       false,
     );
     return;

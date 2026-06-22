@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { MembershipPlanServiceInterface } from '../contracts/membership-plan-service.interface';
 import { CreateMembershipPlanDto } from '../dto/create-membership-plan.dto';
 import { MembershipPlanResponseDto } from '../dto/membership-plan-response.dto';
@@ -100,7 +99,7 @@ export class MembershipPlanService implements MembershipPlanServiceInterface {
   private async getOrFail(uuid: string): Promise<MembershipPlan> {
     const plan = await this.planRepository.findByUuid(uuid);
     if (!plan) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Membership plan with uuid ${uuid} not found`,
       );
     }
@@ -110,7 +109,7 @@ export class MembershipPlanService implements MembershipPlanServiceInterface {
   private async ensureNameIsFree(name: string): Promise<void> {
     const existing = await this.planRepository.findByName(name);
     if (existing) {
-      throw new BadRequestException('Plan name is already in use');
+      throw new BadRequestDomainException('Plan name is already in use');
     }
   }
 }

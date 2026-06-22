@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AttendanceServiceInterface } from '../contracts/attendance-service.interface';
 import { AttendanceQueryDto } from '../dto/attendance-query.dto';
@@ -32,7 +31,7 @@ export class AttendanceService implements AttendanceServiceInterface {
       dto.memberUuid,
     );
     if (!memberFound) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Member with uuid ${dto.memberUuid} not found`,
       );
     }
@@ -41,7 +40,7 @@ export class AttendanceService implements AttendanceServiceInterface {
       dto.memberUuid,
     );
     if (!hasActive) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         'Member does not have an active membership',
       );
     }
@@ -50,7 +49,9 @@ export class AttendanceService implements AttendanceServiceInterface {
       dto.memberUuid,
     );
     if (openCheckIn) {
-      throw new BadRequestException('Member already has an open check-in');
+      throw new BadRequestDomainException(
+        'Member already has an open check-in',
+      );
     }
 
     const attendance = new Attendance();
@@ -77,7 +78,9 @@ export class AttendanceService implements AttendanceServiceInterface {
   async checkOut(uuid: string): Promise<AttendanceResponseDto> {
     const attendance = await this.getOrFail(uuid);
     if (attendance.status !== AttendanceStatus.CheckedIn) {
-      throw new BadRequestException('Only open check-ins can be checked out');
+      throw new BadRequestDomainException(
+        'Only open check-ins can be checked out',
+      );
     }
 
     const checkOutAt = new Date();
@@ -125,7 +128,9 @@ export class AttendanceService implements AttendanceServiceInterface {
   private async getOrFail(uuid: string): Promise<Attendance> {
     const attendance = await this.attendanceRepository.findByUuid(uuid);
     if (!attendance) {
-      throw new NotFoundException(`Attendance with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Attendance with uuid ${uuid} not found`,
+      );
     }
     return attendance;
   }

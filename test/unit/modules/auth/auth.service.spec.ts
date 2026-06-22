@@ -1,4 +1,4 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { UnauthorizedDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -100,22 +100,22 @@ describe('AuthService', () => {
       );
     });
 
-    it('throws UnauthorizedException when user is not found', async () => {
+    it('throws UnauthorizedDomainException when user is not found', async () => {
       userRepository.findByEmailWithPassword.mockResolvedValue(null);
 
       await expect(
         service.login({ email: 'ghost@gymapp.com', password: 'secret123' }),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      ).rejects.toBeInstanceOf(UnauthorizedDomainException);
       expect(jwtService.signAsync).not.toHaveBeenCalled();
     });
 
-    it('throws UnauthorizedException when password does not match', async () => {
+    it('throws UnauthorizedDomainException when password does not match', async () => {
       userRepository.findByEmailWithPassword.mockResolvedValue(buildUser());
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(
         service.login({ email: 'admin@gymapp.com', password: 'wrong' }),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      ).rejects.toBeInstanceOf(UnauthorizedDomainException);
       expect(jwtService.signAsync).not.toHaveBeenCalled();
     });
   });
@@ -143,16 +143,16 @@ describe('AuthService', () => {
       expect(userRepository.findByUuid).toHaveBeenCalledWith(user.uuid);
     });
 
-    it('throws UnauthorizedException when the refresh token is invalid', async () => {
+    it('throws UnauthorizedDomainException when the refresh token is invalid', async () => {
       jwtService.verifyAsync.mockRejectedValue(new Error('invalid'));
 
       await expect(service.refresh('bad.token')).rejects.toBeInstanceOf(
-        UnauthorizedException,
+        UnauthorizedDomainException,
       );
       expect(userRepository.findByUuid).not.toHaveBeenCalled();
     });
 
-    it('throws UnauthorizedException when the user no longer exists', async () => {
+    it('throws UnauthorizedDomainException when the user no longer exists', async () => {
       jwtService.verifyAsync.mockResolvedValue({
         sub: 'missing-uuid',
         email: 'x@x.com',
@@ -161,7 +161,7 @@ describe('AuthService', () => {
       userRepository.findByUuid.mockResolvedValue(null);
 
       await expect(service.refresh('any.token')).rejects.toBeInstanceOf(
-        UnauthorizedException,
+        UnauthorizedDomainException,
       );
     });
   });
@@ -183,11 +183,11 @@ describe('AuthService', () => {
       });
     });
 
-    it('throws UnauthorizedException when the user is missing', async () => {
+    it('throws UnauthorizedDomainException when the user is missing', async () => {
       userRepository.findByUuid.mockResolvedValue(null);
 
       await expect(service.getProfile('missing')).rejects.toBeInstanceOf(
-        UnauthorizedException,
+        UnauthorizedDomainException,
       );
     });
   });

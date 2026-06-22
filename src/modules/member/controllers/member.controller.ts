@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -15,6 +14,7 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import { BadRequestDomainException } from '../../../shared/exceptions/domain.exception';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
@@ -123,7 +123,7 @@ export class MemberController {
     @Param('uuid', ParseUUIDPipe) uuid: string,
     @UploadedFile() file: Express.Multer.File,
   ): Promise<MemberResponseDto> {
-    if (!file) throw new BadRequestException('Avatar file is required');
+    if (!file) throw new BadRequestDomainException('Avatar file is required');
     const url = this.fileUploadService.getPublicUrl(file);
     try {
       return await this.memberService.updateAvatar(uuid, url);

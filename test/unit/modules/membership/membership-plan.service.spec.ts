@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { MembershipPlan } from '../../../../src/modules/membership/entities/membership-plan.entity';
 import { MembershipPlanStatus } from '../../../../src/modules/membership/enums/membership-plan-status.enum';
 import { MembershipPlanRepositoryInterface } from '../../../../src/modules/membership/repositories/membership-plan-repository.interface';
@@ -73,7 +73,7 @@ describe('MembershipPlanService', () => {
           price: 49.99,
           durationDays: 30,
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
       expect(planRepository.save).not.toHaveBeenCalled();
     });
   });
@@ -87,10 +87,10 @@ describe('MembershipPlanService', () => {
       expect(dto.id).toBe('11111111-1111-1111-1111-111111111111');
     });
 
-    it('throws NotFoundException when missing', async () => {
+    it('throws NotFoundDomainException when missing', async () => {
       planRepository.findByUuid.mockResolvedValue(null);
       await expect(service.findByUuid('missing')).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
   });
@@ -132,7 +132,7 @@ describe('MembershipPlanService', () => {
 
       await expect(
         service.update(existing.uuid, { name: 'Trimestral' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toBeInstanceOf(BadRequestDomainException);
     });
   });
 

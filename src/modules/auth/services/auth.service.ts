@@ -1,4 +1,5 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { UnauthorizedDomainException } from '../../../shared/exceptions/domain.exception';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -31,7 +32,7 @@ export class AuthService implements AuthServiceInterface {
   async login(dto: LoginRequestDto): Promise<TokenResponseDto> {
     const user = await this.userRepository.findByEmailWithPassword(dto.email);
     if (!user || !(await bcrypt.compare(dto.password, user.password))) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedDomainException('Invalid credentials');
     }
 
     return this.issueTokens(user);
@@ -44,12 +45,12 @@ export class AuthService implements AuthServiceInterface {
         secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
       });
     } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedDomainException('Invalid refresh token');
     }
 
     const user = await this.userRepository.findByUuid(payload.sub);
     if (!user) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedDomainException('Invalid refresh token');
     }
 
     const accessToken = await this.signAccessToken(user);
@@ -59,7 +60,7 @@ export class AuthService implements AuthServiceInterface {
   async getProfile(userUuid: string): Promise<UserResponseDto> {
     const user = await this.userRepository.findByUuid(userUuid);
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedDomainException('User not found');
     }
 
     return UserResponseDto.fromEntity(user);
@@ -71,7 +72,7 @@ export class AuthService implements AuthServiceInterface {
   ): Promise<UserResponseDto> {
     const user = await this.userRepository.findByUuid(userUuid);
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedDomainException('User not found');
     }
     const previousAvatarUrl = user.avatarUrl;
     user.avatarUrl = avatarUrl;

@@ -12,7 +12,10 @@ export class InvoiceRepository implements InvoiceRepositoryInterface {
   ) {}
 
   findByUuid(uuid: string): Promise<Invoice | null> {
-    return this.repo.findOne({ where: { uuid }, relations: { payments: true } });
+    return this.repo.findOne({
+      where: { uuid },
+      relations: { payments: true },
+    });
   }
 
   findPaginated(

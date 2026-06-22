@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundDomainException, BadRequestDomainException } from '../../../../src/shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource, EntityManager } from 'typeorm';
 import { Booking } from '../../../../src/modules/booking/entities/booking.entity';
@@ -111,11 +111,11 @@ describe('BookingService', () => {
       );
     });
 
-    it('throws NotFoundException when the member does not exist', async () => {
+    it('throws NotFoundDomainException when the member does not exist', async () => {
       repository.memberExists.mockResolvedValue(false);
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
       expect(dataSource.transaction).not.toHaveBeenCalled();
     });
@@ -125,17 +125,17 @@ describe('BookingService', () => {
       repository.hasActiveMembership.mockResolvedValue(false);
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
-    it('throws NotFoundException when the session does not exist', async () => {
+    it('throws NotFoundDomainException when the session does not exist', async () => {
       repository.memberExists.mockResolvedValue(true);
       repository.hasActiveMembership.mockResolvedValue(true);
       repository.findSession.mockResolvedValue(null);
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        NotFoundException,
+        NotFoundDomainException,
       );
     });
 
@@ -147,7 +147,7 @@ describe('BookingService', () => {
       );
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
@@ -159,7 +159,7 @@ describe('BookingService', () => {
       );
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
@@ -170,7 +170,7 @@ describe('BookingService', () => {
       manager.findOneBy.mockResolvedValue(buildBooking());
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
 
@@ -184,7 +184,7 @@ describe('BookingService', () => {
       manager.count.mockResolvedValue(2);
 
       await expect(service.create(validDto)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });
@@ -209,7 +209,7 @@ describe('BookingService', () => {
       );
 
       await expect(service.cancel(BOOKING_UUID)).rejects.toBeInstanceOf(
-        BadRequestException,
+        BadRequestDomainException,
       );
     });
   });

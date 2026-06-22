@@ -1,9 +1,8 @@
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { MembershipServiceInterface } from '../contracts/membership-service.interface';
 import { CreateMembershipDto } from '../dto/create-membership.dto';
@@ -41,19 +40,19 @@ export class MembershipService implements MembershipServiceInterface {
       dto.memberUuid,
     );
     if (!memberFound) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Member with uuid ${dto.memberUuid} not found`,
       );
     }
 
     const plan = await this.planRepository.findByUuid(dto.planUuid);
     if (!plan) {
-      throw new NotFoundException(
+      throw new NotFoundDomainException(
         `Membership plan with uuid ${dto.planUuid} not found`,
       );
     }
     if (plan.status !== MembershipPlanStatus.Active) {
-      throw new BadRequestException('Membership plan is not active');
+      throw new BadRequestDomainException('Membership plan is not active');
     }
 
     const startDate = dto.startDate ?? this.today();
@@ -109,7 +108,7 @@ export class MembershipService implements MembershipServiceInterface {
       membership.status === MembershipStatus.Cancelled ||
       membership.status === MembershipStatus.Expired
     ) {
-      throw new BadRequestException(
+      throw new BadRequestDomainException(
         `Membership in status ${membership.status} cannot be cancelled`,
       );
     }
@@ -128,7 +127,9 @@ export class MembershipService implements MembershipServiceInterface {
   async freeze(uuid: string): Promise<MembershipResponseDto> {
     const membership = await this.getOrFail(uuid);
     if (membership.status !== MembershipStatus.Active) {
-      throw new BadRequestException('Only active memberships can be frozen');
+      throw new BadRequestDomainException(
+        'Only active memberships can be frozen',
+      );
     }
 
     membership.status = MembershipStatus.Frozen;
@@ -145,7 +146,9 @@ export class MembershipService implements MembershipServiceInterface {
   async unfreeze(uuid: string): Promise<MembershipResponseDto> {
     const membership = await this.getOrFail(uuid);
     if (membership.status !== MembershipStatus.Frozen) {
-      throw new BadRequestException('Only frozen memberships can be unfrozen');
+      throw new BadRequestDomainException(
+        'Only frozen memberships can be unfrozen',
+      );
     }
 
     membership.status = MembershipStatus.Active;
@@ -162,7 +165,9 @@ export class MembershipService implements MembershipServiceInterface {
   private async getOrFail(uuid: string): Promise<Membership> {
     const membership = await this.membershipRepository.findByUuid(uuid);
     if (!membership) {
-      throw new NotFoundException(`Membership with uuid ${uuid} not found`);
+      throw new NotFoundDomainException(
+        `Membership with uuid ${uuid} not found`,
+      );
     }
     return membership;
   }

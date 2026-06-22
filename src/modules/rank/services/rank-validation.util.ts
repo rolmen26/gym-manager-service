@@ -1,4 +1,7 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  NotFoundDomainException,
+  BadRequestDomainException,
+} from '../../../shared/exceptions/domain.exception';
 import { DisciplineSnapshot } from '../repositories/discipline-snapshot.interface';
 
 const ACTIVE_DISCIPLINE_STATUS = 'active';
@@ -13,20 +16,20 @@ export function assertRankBelongsToDiscipline(
   rank: string,
 ): void {
   if (!discipline) {
-    throw new NotFoundException(
+    throw new NotFoundDomainException(
       `Discipline with uuid ${disciplineUuid} not found`,
     );
   }
   if (discipline.status !== ACTIVE_DISCIPLINE_STATUS) {
-    throw new BadRequestException('Discipline is not active');
+    throw new BadRequestDomainException('Discipline is not active');
   }
   if (discipline.ranks.length === 0) {
-    throw new BadRequestException(
+    throw new BadRequestDomainException(
       `Discipline '${discipline.name}' has no rank catalog configured`,
     );
   }
   if (!discipline.ranks.includes(rank)) {
-    throw new BadRequestException(
+    throw new BadRequestDomainException(
       `Rank '${rank}' is not valid for discipline '${discipline.name}'`,
     );
   }
