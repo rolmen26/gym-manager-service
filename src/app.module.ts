@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { APP_GUARD } from '@nestjs/core';
@@ -21,9 +22,13 @@ import { ScheduleModule } from './modules/schedule/schedule.module';
 import { RolesGuard } from './shared/guards/roles.guard';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
+import { buildBullOptions } from './config/bull.config';
 
 @Module({
   imports: [
+    BullModule.forRootAsync({
+      useFactory: buildBullOptions,
+    }),
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot(buildDataSourceOptions()),
     EventEmitterModule.forRoot(),
