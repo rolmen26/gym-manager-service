@@ -12,6 +12,10 @@ import {
   type UserRepositoryInterface,
 } from '../repositories/user-repository.interface';
 import { JwtPayload } from '../strategies/jwt-payload.interface';
+import {
+  FILE_UPLOAD_SERVICE,
+  type FileUploadServiceInterface,
+} from '../../file-upload/contracts/file-upload-service.interface';
 
 @Injectable()
 export class AuthService implements AuthServiceInterface {
@@ -20,6 +24,8 @@ export class AuthService implements AuthServiceInterface {
     private readonly userRepository: UserRepositoryInterface,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Inject(FILE_UPLOAD_SERVICE)
+    private readonly fileUploadService: FileUploadServiceInterface,
   ) {}
 
   async login(dto: LoginRequestDto): Promise<TokenResponseDto> {
@@ -57,6 +63,23 @@ export class AuthService implements AuthServiceInterface {
     }
 
     return UserResponseDto.fromEntity(user);
+  }
+
+  async updateMyAvatar(
+    userUuid: string,
+    avatarUrl: string,
+  ): Promise<UserResponseDto> {
+    const user = await this.userRepository.findByUuid(userUuid);
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+    const previousAvatarUrl = user.avatarUrl;
+    user.avatarUrl = avatarUrl;
+    const saved = await this.userRepository.save(user);
+    if (previousAvatarUrl && previousAvatarUrl !== avatarUrl) {
+      this.fileUploadService.remove(previousAvatarUrl);
+    }
+    return UserResponseDto.fromEntity(saved);
   }
 
   private async issueTokens(user: User): Promise<TokenResponseDto> {

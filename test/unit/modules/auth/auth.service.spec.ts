@@ -14,6 +14,7 @@ describe('AuthService', () => {
   let userRepository: jest.Mocked<UserRepositoryInterface>;
   let jwtService: jest.Mocked<Pick<JwtService, 'signAsync' | 'verifyAsync'>>;
   let configService: { getOrThrow: jest.Mock };
+  let fileUploadService: { getPublicUrl: jest.Mock; remove: jest.Mock };
 
   const buildUser = (): User => {
     const user = new User();
@@ -51,10 +52,13 @@ describe('AuthService', () => {
       }),
     };
 
+    fileUploadService = { getPublicUrl: jest.fn(), remove: jest.fn() };
+
     service = new AuthService(
       userRepository,
       jwtService as unknown as JwtService,
       configService as unknown as ConfigService,
+      fileUploadService,
     );
   });
 
@@ -175,6 +179,7 @@ describe('AuthService', () => {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        avatarUrl: null,
       });
     });
 

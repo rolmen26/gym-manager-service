@@ -8,4 +8,5 @@ export interface AuthServiceInterface {
   login(dto: LoginRequestDto): Promise<TokenResponseDto>;
   refresh(refreshToken: string): Promise<TokenResponseDto>;
   getProfile(userId: string): Promise<UserResponseDto>;
+  updateMyAvatar(userUuid: string, avatarUrl: string): Promise<UserResponseDto>;
 }
