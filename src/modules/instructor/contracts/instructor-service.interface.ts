@@ -19,4 +19,5 @@ export interface InstructorServiceInterface {
   delete(uuid: string): Promise<void>;
   activate(uuid: string): Promise<InstructorResponseDto>;
   deactivate(uuid: string): Promise<InstructorResponseDto>;
+  updateAvatar(uuid: string, avatarUrl: string): Promise<InstructorResponseDto>;
 }

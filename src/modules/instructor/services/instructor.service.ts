@@ -15,12 +15,18 @@ import {
   type InstructorRepositoryInterface,
 } from '../repositories/instructor-repository.interface';
 import { PaginatedResponseDto } from '../../../shared/dto/paginated-response.dto';
+import {
+  FILE_UPLOAD_SERVICE,
+  type FileUploadServiceInterface,
+} from '../../file-upload/contracts/file-upload-service.interface';
 
 @Injectable()
 export class InstructorService implements InstructorServiceInterface {
   constructor(
     @Inject(INSTRUCTOR_REPOSITORY)
     private readonly instructorRepository: InstructorRepositoryInterface,
+    @Inject(FILE_UPLOAD_SERVICE)
+    private readonly fileUploadService: FileUploadServiceInterface,
   ) {}
 
   async create(dto: CreateInstructorDto): Promise<InstructorResponseDto> {
@@ -31,6 +37,10 @@ export class InstructorService implements InstructorServiceInterface {
     instructor.name = dto.name;
     instructor.specialtyUuids = specialtyUuids;
     instructor.status = InstructorStatus.Active;
+    instructor.gender = dto.gender ?? null;
+    instructor.phone = dto.phone ?? null;
+    instructor.birthday = dto.birthday ?? null;
+    instructor.address = dto.address ?? null;
 
     const saved = await this.instructorRepository.save(instructor);
     return InstructorResponseDto.fromEntity(saved);
@@ -65,6 +75,10 @@ export class InstructorService implements InstructorServiceInterface {
       await this.ensureDisciplinesAreValid(specialtyUuids);
       instructor.specialtyUuids = specialtyUuids;
     }
+    if (dto.gender !== undefined) instructor.gender = dto.gender;
+    if (dto.phone !== undefined) instructor.phone = dto.phone;
+    if (dto.birthday !== undefined) instructor.birthday = dto.birthday;
+    if (dto.address !== undefined) instructor.address = dto.address;
 
     const saved = await this.instructorRepository.save(instructor);
     return InstructorResponseDto.fromEntity(saved);
@@ -81,6 +95,20 @@ export class InstructorService implements InstructorServiceInterface {
 
   deactivate(uuid: string): Promise<InstructorResponseDto> {
     return this.changeStatus(uuid, InstructorStatus.Inactive);
+  }
+
+  async updateAvatar(
+    uuid: string,
+    avatarUrl: string,
+  ): Promise<InstructorResponseDto> {
+    const instructor = await this.getOrFail(uuid);
+    const previousAvatarUrl = instructor.avatarUrl;
+    instructor.avatarUrl = avatarUrl;
+    const saved = await this.instructorRepository.save(instructor);
+    if (previousAvatarUrl && previousAvatarUrl !== avatarUrl) {
+      this.fileUploadService.remove(previousAvatarUrl);
+    }
+    return InstructorResponseDto.fromEntity(saved);
   }
 
   private async changeStatus(

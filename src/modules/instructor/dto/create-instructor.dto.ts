@@ -7,8 +7,9 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
+import { ProfileDto } from '../../../shared/dto/profile.dto';
 
-export class CreateInstructorDto {
+export class CreateInstructorDto extends ProfileDto {
   @ApiProperty({ maxLength: 150 })
   @IsString()
   @IsNotEmpty()

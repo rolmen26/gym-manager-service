@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,8 +12,16 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   INSTRUCTOR_SERVICE,
   type InstructorServiceInterface,
@@ -24,6 +33,15 @@ import { Roles } from '../../../shared/decorators/roles.decorator';
 import { PaginatedResponseDto } from '../../../shared/dto/paginated-response.dto';
 import { PaginationDto } from '../../../shared/dto/pagination.dto';
 import { UserRole } from '../../../shared/enums/user-role.enum';
+import {
+  avatarDiskStorage,
+  AVATAR_SIZE_LIMIT,
+  imageFileFilter,
+} from '../../file-upload/utils/avatar-storage';
+import {
+  FILE_UPLOAD_SERVICE,
+  type FileUploadServiceInterface,
+} from '../../file-upload/contracts/file-upload-service.interface';
 
 @ApiTags('instructors')
 @ApiBearerAuth()
@@ -33,6 +51,8 @@ export class InstructorController {
   constructor(
     @Inject(INSTRUCTOR_SERVICE)
     private readonly instructorService: InstructorServiceInterface,
+    @Inject(FILE_UPLOAD_SERVICE)
+    private readonly fileUploadService: FileUploadServiceInterface,
   ) {}
 
   @Get()
@@ -87,5 +107,30 @@ export class InstructorController {
     @Param('uuid', ParseUUIDPipe) uuid: string,
   ): Promise<InstructorResponseDto> {
     return this.instructorService.deactivate(uuid);
+  }
+
+  @Patch(':uuid/avatar')
+  @ApiOperation({ summary: 'Sube o reemplaza el avatar de un instructor' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: avatarDiskStorage,
+      fileFilter: imageFileFilter,
+      limits: { fileSize: AVATAR_SIZE_LIMIT },
+    }),
+  )
+  async uploadAvatar(
+    @Param('uuid', ParseUUIDPipe) uuid: string,
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<InstructorResponseDto> {
+    if (!file) throw new BadRequestException('Avatar file is required');
+    const url = this.fileUploadService.getPublicUrl(file);
+    try {
+      return await this.instructorService.updateAvatar(uuid, url);
+    } catch (error) {
+      // El archivo ya está en disco: si la actualización falla, lo limpiamos.
+      this.fileUploadService.remove(url);
+      throw error;
+    }
   }
 }
