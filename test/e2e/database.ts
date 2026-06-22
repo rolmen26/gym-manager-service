@@ -6,7 +6,7 @@ export const ADMIN_PASSWORD = 'secret123';
 
 export async function truncateAll(dataSource: DataSource): Promise<void> {
   await dataSource.query(
-    `TRUNCATE TABLE "member_ranks", "instructor_ranks", "bookings", "class_sessions", "gym_classes", "instructors", "disciplines", "attendances", "memberships", "membership_plans", "members", "users" RESTART IDENTITY CASCADE`,
+    `TRUNCATE TABLE "payments", "invoices", "contracts", "member_ranks", "instructor_ranks", "bookings", "class_sessions", "gym_classes", "instructors", "disciplines", "attendances", "memberships", "membership_plans", "members", "users" RESTART IDENTITY CASCADE`,
   );
 }
 

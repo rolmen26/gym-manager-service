@@ -84,6 +84,7 @@ describe('Auth (e2e)', () => {
         firstName: 'Admin',
         lastName: 'User',
         role: 'admin',
+        avatarUrl: null,
       });
     });
   });
