@@ -12,6 +12,9 @@ export class DisciplineResponseDto {
   @ApiProperty({ enum: DisciplineStatus })
   status: DisciplineStatus;
 
+  @ApiProperty({ type: [String] })
+  ranks: string[];
+
   @ApiProperty()
   createdAt: Date;
 
@@ -23,6 +26,7 @@ export class DisciplineResponseDto {
     dto.id = discipline.uuid;
     dto.name = discipline.name;
     dto.status = discipline.status;
+    dto.ranks = discipline.ranks ?? [];
     dto.createdAt = discipline.createdAt;
     dto.updatedAt = discipline.updatedAt;
     return dto;

@@ -8,7 +8,7 @@ export class CreateDisciplinesTable1780063900000 implements MigrationInterface {
       `CREATE TYPE "public"."disciplines_status_enum" AS ENUM('active', 'inactive')`,
     );
     await queryRunner.query(
-      `CREATE TABLE "disciplines" ("id" BIGSERIAL NOT NULL, "uuid" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "name" character varying(150) NOT NULL, "status" "public"."disciplines_status_enum" NOT NULL DEFAULT 'active', CONSTRAINT "UQ_disciplines_uuid" UNIQUE ("uuid"), CONSTRAINT "UQ_disciplines_name" UNIQUE ("name"), CONSTRAINT "PK_disciplines" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "disciplines" ("id" BIGSERIAL NOT NULL, "uuid" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "name" character varying(150) NOT NULL, "status" "public"."disciplines_status_enum" NOT NULL DEFAULT 'active', "ranks" text array NOT NULL DEFAULT '{}', CONSTRAINT "UQ_disciplines_uuid" UNIQUE ("uuid"), CONSTRAINT "UQ_disciplines_name" UNIQUE ("name"), CONSTRAINT "PK_disciplines" PRIMARY KEY ("id"))`,
     );
   }
 

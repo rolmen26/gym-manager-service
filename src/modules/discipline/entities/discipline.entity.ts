@@ -13,4 +13,7 @@ export class Discipline extends BaseEntity {
     default: DisciplineStatus.Active,
   })
   status: DisciplineStatus;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  ranks: string[];
 }

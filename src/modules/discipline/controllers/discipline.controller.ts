@@ -11,7 +11,9 @@ import {
   Patch,
   Post,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
+import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   DISCIPLINE_SERVICE,
@@ -36,6 +38,9 @@ export class DisciplineController {
   ) {}
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('disciplines_all')
+  @CacheTTL(60000)
   @ApiOperation({ summary: 'Lista disciplinas paginadas' })
   findAll(
     @Query() query: PaginationDto,
@@ -50,6 +55,8 @@ export class DisciplineController {
   }
 
   @Get(':uuid')
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(60000)
   @ApiOperation({ summary: 'Obtiene una disciplina por su uuid' })
   findOne(
     @Param('uuid', ParseUUIDPipe) uuid: string,

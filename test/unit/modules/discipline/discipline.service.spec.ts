@@ -10,9 +10,7 @@ describe('DisciplineService', () => {
 
   const DISCIPLINE_UUID = '11111111-1111-1111-1111-111111111111';
 
-  const buildDiscipline = (
-    overrides: Partial<Discipline> = {},
-  ): Discipline => {
+  const buildDiscipline = (overrides: Partial<Discipline> = {}): Discipline => {
     const discipline = new Discipline();
     discipline.id = '1';
     discipline.uuid = DISCIPLINE_UUID;
