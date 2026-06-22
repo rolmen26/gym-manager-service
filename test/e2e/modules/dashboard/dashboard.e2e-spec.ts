@@ -34,9 +34,7 @@ describe('Dashboard (e2e)', () => {
   });
 
   it('returns 401 without a token', async () => {
-    await request(app.getHttpServer())
-      .get('/api/dashboard/stats')
-      .expect(401);
+    await request(app.getHttpServer()).get('/api/dashboard/stats').expect(401);
   });
 
   it('returns zeros when there are no members', async () => {

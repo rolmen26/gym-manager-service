@@ -93,7 +93,9 @@ describe('MemberService', () => {
   describe('findByUuid', () => {
     it('returns the DTO when found', async () => {
       memberRepository.findByUuid.mockResolvedValue(buildMember());
-      const dto = await service.findByUuid('22222222-2222-2222-2222-222222222222');
+      const dto = await service.findByUuid(
+        '22222222-2222-2222-2222-222222222222',
+      );
       expect(dto.id).toBe('22222222-2222-2222-2222-222222222222');
     });
 
@@ -107,7 +109,10 @@ describe('MemberService', () => {
 
   describe('findAll', () => {
     it('returns a paginated response with correct meta', async () => {
-      const members = [buildMember(), buildMember({ uuid: 'b', email: 'b@x.com' })];
+      const members = [
+        buildMember(),
+        buildMember({ uuid: 'b', email: 'b@x.com' }),
+      ];
       memberRepository.findPaginated.mockResolvedValue([members, 25]);
 
       const response = await service.findAll(2, 10);
@@ -136,7 +141,9 @@ describe('MemberService', () => {
       memberRepository.findByUuid.mockResolvedValue(existing);
       memberRepository.save.mockImplementation(async (m) => m);
 
-      const dto = await service.update(existing.uuid, { firstName: 'Ana María' });
+      const dto = await service.update(existing.uuid, {
+        firstName: 'Ana María',
+      });
 
       expect(dto.firstName).toBe('Ana María');
       expect(memberRepository.save).toHaveBeenCalledWith(

@@ -67,10 +67,7 @@ export class MemberService implements MemberServiceInterface {
     return PaginatedResponseDto.from(data, total, page, limit);
   }
 
-  async update(
-    uuid: string,
-    dto: UpdateMemberDto,
-  ): Promise<MemberResponseDto> {
+  async update(uuid: string, dto: UpdateMemberDto): Promise<MemberResponseDto> {
     const member = await this.getOrFail(uuid);
 
     if (dto.email && dto.email !== member.email) {
